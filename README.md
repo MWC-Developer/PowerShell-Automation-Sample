@@ -27,7 +27,7 @@ The application provides a single window with two main areas:
 
 ### Other features
 
-- **Out-of-process runspace** option (`RunspaceFactory.CreateOutOfProcessRunspace`) that hosts modules inside a child `pwsh.exe`. Useful as a mitigation for the `ExchangeOnlineManagement` module's known memory growth – memory is reclaimed when the runspace is disposed.
+- **Out-of-process runspace** option (`RunspaceFactory.CreateOutOfProcessRunspace`) that hosts modules inside a child `pwsh.exe`. Useful as a mitigation for the `ExchangeOnlineManagement` module's known memory growth – memory is reclaimed when the runspace is disposed.  Note that this needs further testing as while the implementation looks correct (the same code works in an old .Net sample I have), I can still reproduce memory issues with EXO (and it looks like a new process is not created).
 - **Remember settings** – Configuration values and script text can optionally be persisted to a `settings.dat` file next to the executable, encrypted with **Windows DPAPI** (`CurrentUser` scope) plus app-specific entropy. Unchecking the option deletes the file.
 - **Graceful cancellation** of long-running pipelines (e.g. MSAL device-code polling) on window close.
 
