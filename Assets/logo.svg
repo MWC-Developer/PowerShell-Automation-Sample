@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#012456"/>
+      <stop offset="100%" stop-color="#0078D4"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="512" height="512" rx="64" fill="url(#bg)" />
+
+  <!-- PowerShell console (dominant) -->
+  <rect x="60" y="250" width="392" height="180" rx="18" fill="#011E3C"/>
+
+  <!-- Smaller prompt -->
+  <text x="90" y="350"
+        font-family="Consolas, monospace"
+        font-size="34"
+        fill="#50E6FF">
+    &gt;_
+  </text>
+
+  <!-- Robot (top-right, side-on facing left) -->
+  <g transform="translate(370,90)">
+
+    <!-- Head (side view) -->
+    <rect x="-40" y="0" width="60" height="50" rx="10" fill="#50E6FF"/>
+
+    <!-- Eye (single, side-on) -->
+    <circle cx="-15" cy="20" r="6" fill="#012456"/>
+
+    <!-- Antenna -->
+    <line x1="-10" y1="-15" x2="-10" y2="0" stroke="#50E6FF" stroke-width="3"/>
+    <circle cx="-10" cy="-20" r="4" fill="#50E6FF"/>
+
+    <!-- Body -->
+    <rect x="-35" y="55" width="55" height="65" rx="12" fill="#50E6FF"/>
+
+    <!-- Arm extending left/down towards console -->
+    <line x1="-35" y1="75" x2="-120" y2="155"
+          stroke="#50E6FF"
+          stroke-width="8"
+          stroke-linecap="round"/>
+
+  </g>
+
+  <!-- Script stream (diagonal into console) -->
+  <g stroke="#50E6FF" stroke-width="3" stroke-linecap="round">
+    <line x1="280" y1="200" x2="240" y2="260"/>
+    <line x1="290" y1="210" x2="250" y2="270" opacity="0.7"/>
+    <line x1="300" y1="220" x2="260" y2="280" opacity="0.4"/>
+  </g>
+
+</svg>
