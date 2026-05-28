@@ -85,6 +85,24 @@ namespace PowerShell_Automation_Sample
         /// </summary>
         public string? SPOUrl { get; set; }
 
+        /// <summary>
+        /// When <c>true</c>, import the <c>MicrosoftTeams</c> module and
+        /// invoke <c>Connect-MicrosoftTeams</c>.
+        /// </summary>
+        public bool LoadMicrosoftTeams { get; set; }
+
+        /// <summary>
+        /// When <c>true</c>, import the Microsoft Entra PowerShell module
+        /// (<c>Microsoft.Entra</c>) and invoke <c>Connect-Entra</c>.
+        /// </summary>
+        public bool LoadEntraID { get; set; }
+
+        /// <summary>
+        /// When <c>true</c>, import the <c>AIPService</c> module and invoke
+        /// <c>Connect-AipService</c>.
+        /// </summary>
+        public bool LoadAzureInformationProtection { get; set; }
+
         public AuthenticationMode AuthMode { get; set; } = AuthenticationMode.LoggedOnUser;
 
         // Used when AuthMode == SpecifiedCredentials

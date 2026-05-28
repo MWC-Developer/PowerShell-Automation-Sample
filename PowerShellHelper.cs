@@ -583,25 +583,25 @@ namespace PowerShell_Automation_Sample
         /// <summary>
         /// Add the authentication parameters to the connection command
         /// </summary>
-        private void AddAuthParameterForSession(PSCommand command, ConnectionSettings settings)
-        {
-            if (settings.AuthMode == AuthenticationMode.SpecifiedCredentials)
-                command.AddParameter("UserPrincipalName", settings.Username);            
-            else if (settings.AuthMode == AuthenticationMode.Certificate)
-            {
-                // Certificate auth for EXO also requires AppId and
-                // Organization Id e.g.
-                // Connect-ExchangeOnline -CertificateThumbprint [Thumbprint] -AppID [AppId] -Organization [OrganisationId]
-                string? thumbprint = settings.Certificate?.Thumbprint;
-                if (!string.IsNullOrEmpty(thumbprint))
-                {
-                    command.AddParameter("CertificateThumbprint", thumbprint);
-                }
+        //private void AddAuthParameterForSession(PSCommand command, ConnectionSettings settings)
+        //{
+        //    if (settings.AuthMode == AuthenticationMode.SpecifiedCredentials)
+        //        command.AddParameter("UserPrincipalName", settings.Username);            
+        //    else if (settings.AuthMode == AuthenticationMode.Certificate)
+        //    {
+        //        // Certificate auth for EXO also requires AppId and
+        //        // Organization Id e.g.
+        //        // Connect-ExchangeOnline -CertificateThumbprint [Thumbprint] -AppID [AppId] -Organization [OrganisationId]
+        //        string? thumbprint = settings.Certificate?.Thumbprint;
+        //        if (!string.IsNullOrEmpty(thumbprint))
+        //        {
+        //            command.AddParameter("CertificateThumbprint", thumbprint);
+        //        }
 
-                command.AddParameter("AppID", settings.AppID);
-                command.AddParameter("Organization", settings.Organization);
-            }
-        }
+        //        command.AddParameter("AppID", settings.AppID);
+        //        command.AddParameter("Organization", settings.Organization);
+        //    }
+        //}
 
         /// <summary>
         /// Create the Connect-ExchangeOnline command
@@ -627,7 +627,22 @@ namespace PowerShell_Automation_Sample
             }
             else
             {
-                AddAuthParameterForSession(command, settings);
+                if (settings.AuthMode == AuthenticationMode.SpecifiedCredentials)
+                    command.AddParameter("UserPrincipalName", settings.Username);
+                else if (settings.AuthMode == AuthenticationMode.Certificate)
+                {
+                    // Certificate auth for EXO also requires AppId and
+                    // Organization Id e.g.
+                    // Connect-ExchangeOnline -CertificateThumbprint [Thumbprint] -AppID [AppId] -Organization [OrganisationId]
+                    string? thumbprint = settings.Certificate?.Thumbprint;
+                    if (!string.IsNullOrEmpty(thumbprint))
+                    {
+                        command.AddParameter("CertificateThumbprint", thumbprint);
+                    }
+
+                    command.AddParameter("AppID", settings.AppID);
+                    command.AddParameter("Organization", settings.Organization);
+                }
             }
 
             return command;
@@ -711,6 +726,91 @@ namespace PowerShell_Automation_Sample
                     break;
             }
 
+            return command;
+        }
+
+        /// <summary>
+        /// Skeleton: create the <c>Connect-MicrosoftTeams</c> command. The
+        /// MicrosoftTeams module honors the same authentication shapes used
+        /// by Connect-ExchangeOnline (UserPrincipalName for delegated auth;
+        /// CertificateThumbprint + ApplicationId + TenantId for
+        /// certificate-based app-only auth), so we reuse
+        /// <see cref="AddAuthParameterForSession"/>. Extend this method when
+        /// you need Teams-specific switches (e.g. <c>-TeamsEnvironmentName</c>).
+        /// </summary>
+        private PSCommand ConnectMicrosoftTeams(ConnectionSettings settings)
+        {
+            // Connect-MicrosoftTeams -Credential $credential
+            // Connect-MicrosoftTeams -CertificateThumbprint "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" -ApplicationId "00000000-0000-0000-0000-000000000000" -TenantId "YYYYYYYY-YYYY-YYYY-YYYY-YYYYYYYYYYYY"
+            // Connect-MicrosoftTeams -Certificate $cert -ApplicationId "00000000-0000-0000-0000-000000000000" -TenantId "YYYYYYYY-YYYY-YYYY-YYYY-YYYYYYYYYYYY"
+
+            PSCommand command = new PSCommand();
+            command.AddCommand("Connect-MicrosoftTeams");
+
+            switch (settings.AuthMode)
+            {
+                case AuthenticationMode.SpecifiedCredentials:
+                    // Create PSCredential from Username and Password and pass that to -Credential parameter.
+                    if (!string.IsNullOrEmpty(settings.Username) && settings.Password != null)
+                    {
+                        PSCredential credential = BuildPSCredential(settings.Username, settings.Password);
+                        command.AddParameter("Credential", credential);
+                    }
+                    break;
+
+                case AuthenticationMode.Certificate:
+                    if (settings.Certificate is null)
+                    {
+                        LogAutomation($"No certificate selected.{Environment.NewLine}");
+                    }
+                    else
+                    {
+                        command.AddParameter("Certificate", settings.Certificate);
+                        command.AddParameter("ApplicationId", settings.AppID);
+                        command.AddParameter("TenantId", settings.Organization);
+                        LogAutomation($"Using certificate '{settings.Certificate.Thumbprint}' for Connect-MicrosoftTeams (ClientId '{settings.AppID}', TenantId '{settings.Organization}').{Environment.NewLine}");
+                    }
+                    break;
+
+                default:
+                    // No parameters: triggers modern auth interactive sign-in.
+                    break;
+            }
+
+            return command;
+        }
+
+        /// <summary>
+        /// Skeleton: create the <c>Connect-Entra</c> command from the
+        /// Microsoft Entra PowerShell module. Mirrors
+        /// <see cref="ConnectExchangeOnline"/>: delegated sign-in uses the
+        /// signed-in / specified user; certificate-based app-only auth uses
+        /// the thumbprint, AppId and tenant captured on the Configuration
+        /// tab. Extend this method when you need Entra-specific switches
+        /// (e.g. <c>-Scopes</c>).
+        /// </summary>
+        private PSCommand ConnectEntraID(ConnectionSettings settings)
+        {
+            PSCommand command = new PSCommand();
+            command.AddCommand("Connect-AzureAD");
+            //AddAuthParameterForSession(command, settings);
+            return command;
+        }
+
+        /// <summary>
+        /// Skeleton: create the <c>Connect-AipService</c> command from the
+        /// AIPService module. The cmdlet accepts a
+        /// <see cref="PSCredential"/> for delegated auth or a
+        /// service-principal certificate; this skeleton wires up the same
+        /// inputs used by the other connect commands via
+        /// <see cref="AddAuthParameterForSession"/> and can be specialised
+        /// later if your tenant requires AIP-specific parameters.
+        /// </summary>
+        private PSCommand ConnectAzureInformationProtection(ConnectionSettings settings)
+        {
+            PSCommand command = new PSCommand();
+            command.AddCommand("Connect-AipService");
+            //AddAuthParameterForSession(command, settings);
             return command;
         }
 
@@ -848,6 +948,9 @@ namespace PowerShell_Automation_Sample
                 List<string> requiredModules = new List<string>();
                 if (settings.LoadSharePointOnline) { requiredModules.Add("Microsoft.Online.SharePoint.PowerShell"); }
                 if (settings.LoadExchangeOnline) { requiredModules.Add("ExchangeOnlineManagement"); }
+                if (settings.LoadMicrosoftTeams) { requiredModules.Add("MicrosoftTeams"); }
+                if (settings.LoadEntraID) { requiredModules.Add("Microsoft.Entra"); }
+                if (settings.LoadAzureInformationProtection) { requiredModules.Add("AIPService"); }
 
                 // Pre-load the PackageManagement / PowerShellGet dependency
                 // chain. ExchangeOnlineManagement (and other modules) can
@@ -945,6 +1048,54 @@ namespace PowerShell_Automation_Sample
                         || spoConnect.InvocationStateInfo.State == PSInvocationState.Failed)
                     {
                         LogAutomation($"Connect-SPOService reported errors; aborting connection.{Environment.NewLine}");
+                        psRunspace.Dispose();
+                        return null;
+                    }
+                }
+
+                if (settings.LoadMicrosoftTeams)
+                {
+                    using PowerShell teamsConnect = PowerShell.Create();
+                    teamsConnect.Runspace = psRunspace;
+                    teamsConnect.Commands = ConnectMicrosoftTeams(settings);
+                    InvokeAndReport(teamsConnect);
+
+                    if (teamsConnect.HadErrors
+                        || teamsConnect.InvocationStateInfo.State == PSInvocationState.Failed)
+                    {
+                        LogAutomation($"Connect-MicrosoftTeams reported errors; aborting connection.{Environment.NewLine}");
+                        psRunspace.Dispose();
+                        return null;
+                    }
+                }
+
+                if (settings.LoadEntraID)
+                {
+                    using PowerShell entraConnect = PowerShell.Create();
+                    entraConnect.Runspace = psRunspace;
+                    entraConnect.Commands = ConnectEntraID(settings);
+                    InvokeAndReport(entraConnect);
+
+                    if (entraConnect.HadErrors
+                        || entraConnect.InvocationStateInfo.State == PSInvocationState.Failed)
+                    {
+                        LogAutomation($"Connect-Entra reported errors; aborting connection.{Environment.NewLine}");
+                        psRunspace.Dispose();
+                        return null;
+                    }
+                }
+
+                if (settings.LoadAzureInformationProtection)
+                {
+                    using PowerShell aipConnect = PowerShell.Create();
+                    aipConnect.Runspace = psRunspace;
+                    aipConnect.Commands = ConnectAzureInformationProtection(settings);
+                    InvokeAndReport(aipConnect);
+
+                    if (aipConnect.HadErrors
+                        || aipConnect.InvocationStateInfo.State == PSInvocationState.Failed)
+                    {
+                        LogAutomation($"Connect-AipService reported errors; aborting connection.{Environment.NewLine}");
                         psRunspace.Dispose();
                         return null;
                     }

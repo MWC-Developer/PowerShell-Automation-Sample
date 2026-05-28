@@ -29,6 +29,10 @@ namespace PowerShell_Automation_Sample
         public bool LoadSharePointOnline { get; set; }
         public string? SharePointOnlineUrl { get; set; }
 
+        public bool LoadMicrosoftTeams { get; set; }
+        public bool LoadEntraID { get; set; }
+        public bool LoadAzureInformationProtection { get; set; }
+
         // When true, the module-hosting runspace is created out-of-process
         // via RunspaceFactory.CreateOutOfProcessRunspace so a child pwsh.exe
         // hosts the modules. Mitigates the ExchangeOnlineManagement module's

@@ -10,7 +10,8 @@
 
     <Grid RowDefinitions="*,5,*">
         <!-- Top Section: Tabbed Content -->
-        <TabControl Grid.Row="0">
+        <Grid Grid.Row="0">
+            <TabControl>
             <TabItem Header="Script Editor">
                 <Grid RowDefinitions="*,Auto">
                     <!-- Script Editor -->
@@ -118,15 +119,25 @@
                                 <CheckBox x:Name="ExchangeOnlineModuleCheckBox"
                                           Content="Exchange Online"
                                           IsChecked="True"/>
-                                <CheckBox x:Name="SharePointOnlineModuleCheckBox"
-                                          Content="SharePoint Online"/>
-                                <StackPanel Margin="22,0,0,0"
-                                            Spacing="4"
-                                            IsVisible="{Binding #SharePointOnlineModuleCheckBox.IsChecked}">
-                                    <TextBlock Text="SharePoint Online URL"/>
+                                <StackPanel Orientation="Horizontal" Spacing="0">
+                                    <CheckBox x:Name="SharePointOnlineModuleCheckBox"
+                                              Content="SharePoint Online"
+                                              VerticalAlignment="Center"
+                                              IsCheckedChanged="SharePointOnlineModuleCheckBox_IsCheckedChanged"/>
                                     <TextBox x:Name="SharePointOnlineUrlTextBox"
-                                             Watermark="https://contoso-admin.sharepoint.com"/>
+                                             Margin="6,0,0,0"
+                                             MinWidth="320"
+                                             VerticalAlignment="Center"
+                                             Watermark="https://contoso-admin.sharepoint.com"
+                                             IsVisible="{Binding #SharePointOnlineModuleCheckBox.IsChecked}"/>
                                 </StackPanel>
+
+                                <CheckBox x:Name="MicrosoftTeamsModuleCheckBox"
+                                          Content="Microsoft Teams"/>
+                                <CheckBox x:Name="EntraIdModuleCheckBox"
+                                          Content="Entra ID"/>
+                                <CheckBox x:Name="AzureInformationProtectionModuleCheckBox"
+                                          Content="Azure Information Protection"/>
                             </StackPanel>
                         </StackPanel>
 
@@ -228,6 +239,19 @@
             </TabItem>
         </TabControl>
 
+            <!-- Theme toggle overlaid in the TabControl's tab-strip row,
+                 anchored to the top-right so it sits to the right of the
+                 tabs at the same vertical level. -->
+            <ToggleSwitch x:Name="ThemeToggle"
+                          HorizontalAlignment="Right"
+                          VerticalAlignment="Top"
+                          Margin="0,4,8,0"
+                          OffContent="Light"
+                          OnContent="Dark"
+                          IsCheckedChanged="ThemeToggle_IsCheckedChanged"
+                          ToolTip.Tip="Toggle between light and dark theme."/>
+        </Grid>
+
         <!-- Splitter -->
         <GridSplitter Grid.Row="1" 
                       Background="Gray" 
@@ -252,7 +276,6 @@
                         <SelectableTextBlock x:Name="ErrorsLog"
                                              Text=""
                                              Padding="10"
-                                             Foreground="Red"
                                              TextWrapping="Wrap"
                                              FontFamily="Consolas"/>
                     </ScrollViewer>
@@ -263,7 +286,6 @@
                         <SelectableTextBlock x:Name="VerboseLog"
                                              Text=""
                                              Padding="10"
-                                             Foreground="Gray"
                                              TextWrapping="Wrap"
                                              FontFamily="Consolas"/>
                     </ScrollViewer>
@@ -274,7 +296,6 @@
                         <SelectableTextBlock x:Name="AutomationLog"
                                              Text=""
                                              Padding="10"
-                                             Foreground="DarkCyan"
                                              TextWrapping="Wrap"
                                              FontFamily="Consolas"/>
                     </ScrollViewer>

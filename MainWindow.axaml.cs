@@ -23,6 +23,7 @@ using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input.Platform;
+using Avalonia.Styling;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
@@ -71,6 +72,7 @@ namespace PowerShell_Automation_Sample
             LoadCertificatesFromStore();
             Icon = LoadAppIcon();
             UpdateRunspaceStatus();
+            InitializeThemeToggle();
 
             // Restore previously persisted Configuration / Script Editor
             // values, if the user opted in on a prior run. Done after
@@ -378,6 +380,9 @@ namespace PowerShell_Automation_Sample
                                               && SpecifiedCredentialsRadio.IsChecked == true,
                 LoadSharePointOnline = SharePointOnlineModuleCheckBox.IsChecked == true,
                 SPOUrl = SharePointOnlineUrlTextBox.Text,
+                LoadMicrosoftTeams = MicrosoftTeamsModuleCheckBox.IsChecked == true,
+                LoadEntraID = EntraIdModuleCheckBox.IsChecked == true,
+                LoadAzureInformationProtection = AzureInformationProtectionModuleCheckBox.IsChecked == true,
                 UseOutOfProcessRunspace = OutOfProcessRunspaceCheckBox.IsChecked == true,
             };
 
@@ -478,6 +483,20 @@ namespace PowerShell_Automation_Sample
         private void RefreshCertStoreButton_Click(object? sender, RoutedEventArgs e)
             => LoadCertificatesFromStore();
 
+        /// <summary>
+        /// Toggle the SharePoint Online checkbox label between the default
+        /// short form and the "Sharepoint Online URL: " form (used while
+        /// the URL textbox is shown next to it) so the textbox reads as a
+        /// labelled input rather than a stray field.
+        /// </summary>
+        private void SharePointOnlineModuleCheckBox_IsCheckedChanged(object? sender, RoutedEventArgs e)
+        {
+            SharePointOnlineModuleCheckBox.Content =
+                SharePointOnlineModuleCheckBox.IsChecked == true
+                    ? "Sharepoint Online URL: "
+                    : "Sharepoint Online";
+        }
+
         private async void BrowseCertFileButton_Click(object? sender, RoutedEventArgs e)
         {
             try
@@ -541,7 +560,11 @@ namespace PowerShell_Automation_Sample
                 var settings = BuildConnectionSettings();
 
                 bool wantUrl = settings.UsePowerShellUrl;
-                bool wantModules = settings.LoadExchangeOnline || settings.LoadSharePointOnline;
+                bool wantModules = settings.LoadExchangeOnline
+                    || settings.LoadSharePointOnline
+                    || settings.LoadMicrosoftTeams
+                    || settings.LoadEntraID
+                    || settings.LoadAzureInformationProtection;
 
                 if (!wantUrl && !wantModules)
                 {
@@ -832,6 +855,10 @@ namespace PowerShell_Automation_Sample
                 LoadSharePointOnline = SharePointOnlineModuleCheckBox.IsChecked == true,
                 SharePointOnlineUrl = SharePointOnlineUrlTextBox.Text,
 
+                LoadMicrosoftTeams = MicrosoftTeamsModuleCheckBox.IsChecked == true,
+                LoadEntraID = EntraIdModuleCheckBox.IsChecked == true,
+                LoadAzureInformationProtection = AzureInformationProtectionModuleCheckBox.IsChecked == true,
+
                 UseOutOfProcessRunspace = OutOfProcessRunspaceCheckBox.IsChecked == true,
 
                 AuthMode = authMode,
@@ -871,6 +898,10 @@ namespace PowerShell_Automation_Sample
 
             SharePointOnlineModuleCheckBox.IsChecked = s.LoadSharePointOnline;
             SharePointOnlineUrlTextBox.Text = s.SharePointOnlineUrl;
+
+            MicrosoftTeamsModuleCheckBox.IsChecked = s.LoadMicrosoftTeams;
+            EntraIdModuleCheckBox.IsChecked = s.LoadEntraID;
+            AzureInformationProtectionModuleCheckBox.IsChecked = s.LoadAzureInformationProtection;
 
             OutOfProcessRunspaceCheckBox.IsChecked = s.UseOutOfProcessRunspace;
 
@@ -925,6 +956,38 @@ namespace PowerShell_Automation_Sample
             {
                 ScriptEditor.Text = s.ScriptText;
             }
+        }
+
+        /// <summary>
+        /// Initialize the theme toggle to reflect the currently active
+        /// application theme. The window currently starts dark, so default
+        /// the toggle to the checked (Dark) state if no explicit variant
+        /// has been set yet.
+        /// </summary>
+        private void InitializeThemeToggle()
+        {
+            var app = Application.Current;
+            if (app is null) return;
+
+            // If the app is following the system default, force it to Dark
+            // so the initial UI state matches the existing dark appearance.
+            if (app.RequestedThemeVariant is null ||
+                app.RequestedThemeVariant == ThemeVariant.Default)
+            {
+                app.RequestedThemeVariant = ThemeVariant.Dark;
+            }
+
+            ThemeToggle.IsChecked = app.RequestedThemeVariant == ThemeVariant.Dark;
+        }
+
+        private void ThemeToggle_IsCheckedChanged(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+        {
+            var app = Application.Current;
+            if (app is null) return;
+
+            app.RequestedThemeVariant = ThemeToggle.IsChecked == true
+                ? ThemeVariant.Dark
+                : ThemeVariant.Light;
         }
     }
 }
